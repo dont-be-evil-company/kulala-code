@@ -76,8 +76,8 @@
     setTryValue(operationKey, paramName, values.join(","));
   }
 
-  function methodClass(badge?: string): string {
-    const m = (badge ?? "").toUpperCase();
+  function methodClass(title?: string): string {
+    const m = (title ?? "").toUpperCase().split(" ")[0];
     if (m === "GET") return "openapi-method-get";
     if (m === "POST") return "openapi-method-post";
     if (m === "PUT") return "openapi-method-put";
@@ -114,25 +114,25 @@
           <span class="openapi-fold-spacer"></span>
         {/if}
 
+        <span class="openapi-title openapi-kind-{node.kind} {methodClass(node.title)}">{node.title}</span>
+
         {#if node.kind === "operation" && node.badge}
-          <span class="openapi-badge {methodClass(node.badge)}">{node.badge}</span>
+          <span class="openapi-badge">{node.badge}</span>
         {:else if node.badge}
           <span class="openapi-badge-muted">{node.badge}</span>
         {/if}
 
-        <span class="openapi-title openapi-kind-{node.kind}">{node.title}</span>
-
         {#if node.kind === "operation" && node.operationKey}
           <button
             type="button"
-            class="kulala-btn kulala-btn-sm kulala-btn-ghost"
+            class="btn kulala-btn kulala-btn-sm kulala-btn-ghost"
             onclick={() => copyAsHttp(node.operationKey!)}
           >
             Copy as HTTP
           </button>
           <button
             type="button"
-            class="kulala-btn kulala-btn-sm kulala-btn-primary openapi-run"
+            class="btn kulala-btn kulala-btn-sm kulala-btn-primary openapi-run"
             onclick={() => runOperation(node.operationKey!)}
           >
             Run
@@ -148,7 +148,7 @@
         <div class="openapi-try">
           {#if node.inputType === "multiSelect" && node.options?.length}
             <select
-              class="kulala-input openapi-input"
+              class="select kulala-input openapi-input"
               multiple
               size={Math.min(6, Math.max(3, node.options.length))}
               onchange={(ev) =>
@@ -165,7 +165,7 @@
             </select>
           {:else if node.inputType === "select" && node.options?.length}
             <select
-              class="kulala-input openapi-input"
+              class="select kulala-input openapi-input"
               value={tryValue(node.operationKey, node.paramName) || node.defaultValue || ""}
               onchange={(ev) =>
                 setTryValue(node.operationKey!, node.paramName!, ev.currentTarget.value)}
@@ -176,7 +176,7 @@
             </select>
           {:else if node.paramName === "__body__"}
             <textarea
-              class="kulala-input openapi-input openapi-textarea"
+              class="textarea kulala-input openapi-input openapi-textarea"
               rows="6"
               spellcheck="false"
               value={tryValue(node.operationKey, node.paramName)}
@@ -191,7 +191,7 @@
             ></textarea>
           {:else}
             <input
-              class="kulala-input openapi-input"
+              class="input kulala-input openapi-input"
               type="text"
               spellcheck="false"
               value={tryValue(node.operationKey, node.paramName)}
@@ -208,7 +208,7 @@
           {#if isFilePickable(node)}
             <button
               type="button"
-              class="kulala-btn kulala-btn-sm kulala-btn-ghost"
+              class="btn kulala-btn kulala-btn-sm kulala-btn-ghost"
               onclick={() => pickFile(node.operationKey!, node.paramName!)}
             >
               From file
@@ -217,7 +217,7 @@
           {#if node.operationKey}
             <button
               type="button"
-              class="kulala-btn kulala-btn-sm kulala-btn-ghost"
+              class="btn kulala-btn kulala-btn-sm kulala-btn-ghost"
               onclick={() => runOperation(node.operationKey!)}
             >
               Run
@@ -342,7 +342,7 @@
     margin: 0 0 0.35rem 1.5rem;
     font-size: 0.75rem;
     opacity: 0.65;
-    white-space: pre-wrap;
+    white-space: no-wrap;
   }
 
   .openapi-badge {
@@ -378,7 +378,7 @@
 
   .openapi-try {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: no-wrap;
     gap: 0.4rem;
     align-items: flex-start;
     margin: 0.25rem 0 0.5rem 1.5rem;

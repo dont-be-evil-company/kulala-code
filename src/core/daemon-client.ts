@@ -22,7 +22,7 @@ import { Worker } from "node:worker_threads";
 
 export const DAEMON_PROTOCOL = 1;
 const START_TIMEOUT_MS = 10_000;
-const WORKER_SOURCE_VERSION = 3;
+const WORKER_SOURCE_VERSION = 5;
 
 export type DaemonHttpStreamEvent = {
   type: "http-stream";
@@ -131,7 +131,10 @@ function isPidAlive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "EPERM";
+    // ESRCH is the only signal that the process is gone. Electron can throw
+    // EACCES, or an error with no code, for a live daemon. Treating that as
+    // dead makes every request wait out the start timeout and then cold-start.
+    return (error as NodeJS.ErrnoException).code !== "ESRCH";
   }
 }
 
@@ -177,7 +180,7 @@ function sanitize(version) {
 }
 function pidAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
-  try { process.kill(pid, 0); return true; } catch (error) { return error && error.code === "EPERM"; }
+  try { process.kill(pid, 0); return true; } catch (error) { return !error || error.code !== "ESRCH"; }
 }
 function delay(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 function metaFile(dataDir, version) { return join(dataDir, "daemon", sanitize(version) + ".json"); }
@@ -234,7 +237,7 @@ function versionOf(executable, daemonArgs) {
   const args = (daemonArgs || ["--daemon"]).filter((arg) => arg !== "--daemon");
   args.push("--version");
   return new Promise((resolve, reject) => {
-    execFile(executable, args, { timeout: 20000 }, (error, stdout) => {
+    execFile(executable, args, { timeout: 20000, windowsHide: true }, (error, stdout) => {
       if (error) reject(error);
       else resolve(String(stdout).trim() || "dev");
     });
@@ -385,7 +388,7 @@ export function createDaemonClient(options: DaemonClientOptions): DaemonClient {
   async function coreVersion(exe: string): Promise<string> {
     if (cachedVersion) return cachedVersion;
     const version = await new Promise<string>((resolve, reject) => {
-      execFile(exe, versionArgv(), { timeout: 20_000 }, (error, stdout) => {
+      execFile(exe, versionArgv(), { timeout: 20_000, windowsHide: true }, (error, stdout) => {
         if (error) reject(error);
         else resolve(String(stdout).trim() || "dev");
       });
@@ -699,6 +702,7 @@ export function createDaemonClient(options: DaemonClientOptions): DaemonClient {
         cwd: invokeOptions.cwd,
         env: { ...process.env, KULALA_CORE_DATA_DIR: options.dataDir() },
         stdio: ["pipe", "pipe", "pipe"],
+        windowsHide: true,
       });
       oneShot.set(id, child);
       let stdout = "";
@@ -875,6 +879,7 @@ export function createDaemonClient(options: DaemonClientOptions): DaemonClient {
         env: { ...process.env, KULALA_CORE_DATA_DIR: options.dataDir() },
         maxBuffer: 50 * 1024 * 1024,
         timeout: timeoutMs,
+        windowsHide: true,
       });
       return {
         stdout: result.stdout ?? "",
@@ -991,6 +996,7 @@ export function createDaemonClient(options: DaemonClientOptions): DaemonClient {
         cwd,
         env: { ...process.env, KULALA_CORE_DATA_DIR: options.dataDir() },
         stdio: ["pipe", "pipe", "pipe"],
+        windowsHide: true,
       });
       let stdoutBuf = "";
       child.stdout.setEncoding("utf8");

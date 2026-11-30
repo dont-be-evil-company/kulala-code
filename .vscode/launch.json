@@ -4,6 +4,9 @@
     {
       "name": "Run Extension",
       "type": "extensionHost",
+      "env": {
+        "KULALA_CORE_PATH": "/home/marco/Projects/personal/kulala-core/packages/core/dist/kulala-core"
+      },
       "request": "launch",
       "args": ["--extensionDevelopmentPath=${workspaceFolder}"],
       "outFiles": ["${workspaceFolder}/dist/**/*.js"]

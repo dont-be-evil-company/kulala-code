@@ -2,9 +2,10 @@ import { execFile } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
-import { corePath, coreVersion, downloadUrlTemplate } from "../config";
+import { corePath, coreVersion, downloadUrlTemplate, getConfig } from "../config";
 import { LICENSE_TOKEN_HELP, throwIfLicenseRejected, withLicenseToken } from "./license-token";
 import { installedBinaryName, releaseAssetName } from "./platform";
+import pkg from "../../package.json";
 
 export function binDir(context: vscode.ExtensionContext): string {
   return path.join(context.globalStorageUri.fsPath, "bin");
@@ -90,7 +91,10 @@ async function assertCoreStarts(binPath: string): Promise<void> {
 
 async function downloadFile(url: string, dest: string, token: string): Promise<void> {
   const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "User-Agent": `${pkg.name}/${pkg.version}`,
+    },
   });
   throwIfLicenseRejected(res.status);
   if (!res.ok) {
@@ -117,7 +121,10 @@ async function installCore(context: vscode.ExtensionContext): Promise<string> {
   const configured = corePath();
   if (configured) {
     if (!fs.existsSync(configured)) {
-      throw new Error(`kulala.corePath does not exist: ${configured}`);
+      const source = getConfig().get<string>("corePath", "").trim()
+        ? "kulala.corePath"
+        : "KULALA_CORE_PATH";
+      throw new Error(`${source} does not exist: ${configured}`);
     }
     return configured;
   }

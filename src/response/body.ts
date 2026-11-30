@@ -1,4 +1,3 @@
-import { formatJsonSync } from "../core/bridge";
 import type { KulalaRequestResult, KulalaResponseBody } from "../core/types";
 
 export type BodyKind = "json" | "text" | "image" | "binary";
@@ -107,12 +106,29 @@ export function highlightJson(json: string): string {
   return parts.join("");
 }
 
+export function prettyJsonText(value: unknown): string | undefined {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return value;
+    try {
+      return JSON.stringify(JSON.parse(trimmed), null, 2);
+    } catch {
+      return value;
+    }
+  }
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return undefined;
+  }
+}
+
 export function formatBodyDisplay(body: KulalaResponseBody | undefined): BodyDisplay {
   if (!body) {
     return { kind: "text", text: "" };
   }
   if (body.type === "json") {
-    const text = body.formatted ?? formatJsonSync(body.content) ?? JSON.stringify(body.content);
+    const text = body.formatted ?? prettyJsonText(body.content) ?? "";
     return { kind: "json", text };
   }
   if (body.type === "binary") {

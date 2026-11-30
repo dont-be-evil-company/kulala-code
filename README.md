@@ -52,7 +52,7 @@ Kulala is swahili for "rest" or "relax."
 
 - VS Code **1.105** or newer
 - Network access the first time kulala-core is needed
-  (downloads `kulala-core` from core.kulala.app unless `kulala.corePath` is set;
+  (downloads `kulala-core` from core.kulala.app unless `kulala.corePath` or `KULALA_CORE_PATH` is set;
   prompts for a license token when `KULALA_CORE_LICENSE_TOKEN` is unset)
 
 ## Install
@@ -90,7 +90,7 @@ External script files must be named `something.http.js` when `kulala.enforceExte
 
 | Setting                                        | Default              | Description                                                |
 | ---------------------------------------------- | -------------------- | ---------------------------------------------------------- |
-| `kulala.corePath`                              | _(empty)_            | Path to `kulala-core` binary; skips auto-download when set |
+| `kulala.corePath`                              | _(empty)_            | Path to `kulala-core`; else `KULALA_CORE_PATH`             |
 | `kulala.coreVersion`                           | `[current version]`  | Release version to download                                |
 | `kulala.dataDir`                               | _(platform default)_ | `KULALA_CORE_DATA_DIR` for cookies, OAuth, globals         |
 | `kulala.defaultEnv`                            | `default`            | Default environment name                                   |
@@ -191,7 +191,7 @@ The extension talks to **kulala-core** over a JSON stdin protocol
 
 On first use it installs the
 matching release binary into extension global storage,
-or you can point `kulala.corePath` at your own build.
+or you can point `kulala.corePath` or `KULALA_CORE_PATH` at your own build.
 
 ## License
 
