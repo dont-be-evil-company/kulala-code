@@ -7,9 +7,12 @@ export function getConfig(): vscode.WorkspaceConfiguration {
   return vscode.workspace.getConfiguration("kulala");
 }
 
+/** Setting `kulala.corePath`, then `KULALA_CORE_PATH`. Empty means auto-download. */
 export function corePath(): string | undefined {
-  const p = getConfig().get<string>("corePath", "").trim();
-  return p || undefined;
+  const fromSetting = getConfig().get<string>("corePath", "").trim();
+  if (fromSetting) return fromSetting;
+  const fromEnv = process.env.KULALA_CORE_PATH?.trim();
+  return fromEnv || undefined;
 }
 
 export function coreVersion(): string {

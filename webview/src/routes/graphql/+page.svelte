@@ -108,6 +108,7 @@
         {/if}
         {#if node.kind !== "root"}
           <input
+            class="checkbox"
             type="checkbox"
             checked={node.checked === true || node.id in pending}
             disabled={state?.patchable === false}
@@ -119,7 +120,7 @@
         {/if}
         <button
           type="button"
-          class="gql-name gql-{node.kind}"
+          class="button gql-name gql-{node.kind}"
           class:gql-expandable={hasChildren}
           onclick={() => {
             if (hasChildren) toggleFold(node.id);
@@ -142,7 +143,7 @@
         <div class="gql-edit">
           {#if node.options?.length}
             <select
-              class="gql-input"
+              class="select gql-input"
               value={node.value ?? ""}
               onchange={(event) => setArg(node, (event.currentTarget as HTMLSelectElement).value)}
             >
@@ -152,7 +153,7 @@
             </select>
           {:else if node.typeName === "Boolean"}
             <select
-              class="gql-input"
+              class="select gql-input"
               value={node.value ?? "true"}
               onchange={(event) => setArg(node, (event.currentTarget as HTMLSelectElement).value)}
             >
@@ -161,7 +162,7 @@
             </select>
           {:else}
             <input
-              class="gql-input"
+              class="input gql-input"
               value={node.value ?? pending[node.id] ?? ""}
               onchange={(event) => setArg(node, (event.currentTarget as HTMLInputElement).value)}
             />
@@ -184,20 +185,20 @@
       {/if}
     </div>
     <div class="gql-actions">
-      <button type="button" class="kulala-btn kulala-btn-sm kulala-btn-ghost" onclick={() => post({ type: "copy" })}>
+      <button type="button" class="btn kulala-btn kulala-btn-sm kulala-btn-ghost" onclick={() => post({ type: "copy" })}>
         Copy
       </button>
-      <button type="button" class="kulala-btn kulala-btn-sm kulala-btn-ghost" onclick={() => post({ type: "refresh" })}>
+      <button type="button" class="btn kulala-btn kulala-btn-sm kulala-btn-ghost" onclick={() => post({ type: "refresh" })}>
         Refresh
       </button>
-      <button type="button" class="kulala-btn kulala-btn-sm kulala-btn-primary" onclick={() => post({ type: "run" })}>
+      <button type="button" class="btn kulala-btn-sm kulala-btn-primary" onclick={() => post({ type: "run" })}>
         Run
       </button>
     </div>
   </div>
   <div class="gql-search">
     <input
-      class="gql-input"
+      class="input gql-input"
       placeholder="Search fields"
       bind:value={filter}
     />

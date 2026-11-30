@@ -22,7 +22,7 @@ import { Worker } from "node:worker_threads";
 
 export const DAEMON_PROTOCOL = 1;
 const START_TIMEOUT_MS = 10_000;
-const WORKER_SOURCE_VERSION = 3;
+const WORKER_SOURCE_VERSION = 4;
 
 export type DaemonHttpStreamEvent = {
   type: "http-stream";
@@ -131,7 +131,10 @@ function isPidAlive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "EPERM";
+    // ESRCH is the only signal that the process is gone. Electron can throw
+    // EACCES, or an error with no code, for a live daemon. Treating that as
+    // dead makes every request wait out the start timeout and then cold-start.
+    return (error as NodeJS.ErrnoException).code !== "ESRCH";
   }
 }
 
@@ -177,7 +180,7 @@ function sanitize(version) {
 }
 function pidAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
-  try { process.kill(pid, 0); return true; } catch (error) { return error && error.code === "EPERM"; }
+  try { process.kill(pid, 0); return true; } catch (error) { return !error || error.code !== "ESRCH"; }
 }
 function delay(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 function metaFile(dataDir, version) { return join(dataDir, "daemon", sanitize(version) + ".json"); }

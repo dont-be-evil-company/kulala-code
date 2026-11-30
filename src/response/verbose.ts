@@ -1,7 +1,6 @@
-import { formatJsonSync } from "../core/bridge";
 import type { KulalaRequestResult } from "../core/types";
 import type { VerboseBodyView, VerboseView } from "../../shared/response-view";
-import { formatBodyDisplay } from "./body";
+import { formatBodyDisplay, prettyJsonText } from "./body";
 import { headerRows } from "./format";
 
 function bodyViewFromDisplay(display: {
@@ -28,7 +27,7 @@ function formatRequestBody(body: string | undefined): VerboseBodyView {
   }
   const trimmed = body.trim();
   if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-    const text = formatJsonSync(undefined, { text: body });
+    const text = prettyJsonText(body);
     if (text) return { bodyKind: "json", body: text };
   }
   return { bodyKind: "text", body };

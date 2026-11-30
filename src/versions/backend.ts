@@ -1,1 +1,1 @@
-export const DEFAULT_CORE_VERSION = "3.1.1";
+export const DEFAULT_CORE_VERSION = "3.1.3";
