@@ -1,3 +1,9 @@
+## [3.2.0](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.0.2...v3.2.0) (2026-12-08)
+
+### Features
+
+* **ui:** fine-tune UI ([75711c1](https://github.com/dont-be-evil-company/kulala.vscode/commit/75711c15ac8431aa002552880551104c5801477d))
+
 ## [3.0.2](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.0.1...v3.0.2) (2026-11-18)
 
 ### Bug Fixes
