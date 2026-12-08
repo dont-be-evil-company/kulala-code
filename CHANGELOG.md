@@ -1,3 +1,9 @@
+## [3.2.2](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.2.1...v3.2.2) (2026-12-08)
+
+### Bug Fixes
+
+* **graphql:** freeze on large schemas ([fdb55bb](https://github.com/dont-be-evil-company/kulala.vscode/commit/fdb55bbe0f4c6bb4ac62e362f9daee3b9f50c769))
+
 ## [3.2.1](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.2.0...v3.2.1) (2026-12-08)
 
 ### Bug Fixes
