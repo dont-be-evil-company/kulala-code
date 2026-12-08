@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { corePath, coreVersion, downloadUrlTemplate, getConfig } from "../config";
 import { LICENSE_TOKEN_HELP, throwIfLicenseRejected, withLicenseToken } from "./license-token";
 import { installedBinaryName, releaseAssetName } from "./platform";
+import { replaceInstalledFile } from "./replace-file";
 import pkg from "../../package.json";
 
 export function binDir(context: vscode.ExtensionContext): string {
@@ -159,7 +160,7 @@ async function installCore(context: vscode.ExtensionContext): Promise<string> {
             await downloadFile(url, tmp, token);
           },
         });
-        await fs.promises.rename(tmp, binPath);
+        await replaceInstalledFile(tmp, binPath);
       } catch (error) {
         await fs.promises.rm(tmp, { force: true });
         throw error;
