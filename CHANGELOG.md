@@ -1,3 +1,9 @@
+## [3.2.1](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.2.0...v3.2.1) (2026-12-08)
+
+### Bug Fixes
+
+* **install:** EPERM on windows ([87d9984](https://github.com/dont-be-evil-company/kulala.vscode/commit/87d99846ea5a274f7389e50d77900aeea476edc2))
+
 ## [3.2.0](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.0.2...v3.2.0) (2026-12-08)
 
 ### Features
