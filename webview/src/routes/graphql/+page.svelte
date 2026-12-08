@@ -1,57 +1,76 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import type { GraphQLViewState, GraphQLWebviewMessage } from "../../../../shared/graphql-view";
-  import { buildGraphQLTree, type GraphQLTreeNode } from "$lib/graphqlTree";
+  import {
+    buildGraphQLTree,
+    foldable,
+    materializeOpen,
+    type GraphQLTreeNode,
+  } from "$lib/graphqlTree";
   import { getVsCodeApi, listenForGraphqlMessages, readInitialGraphqlPayload } from "$lib/vscode";
 
   let state = $state<GraphQLViewState | undefined>(undefined);
-  /** Field ids that are folded. A record, because replacing a Set does not refresh this view. */
+  /**
+   * `false` means the row is open. Anything else leaves a non-root row folded.
+   * A record, because replacing a Set does not refresh this view.
+   */
   let collapsed = $state<Record<string, boolean>>({});
-  let seeded = $state(false);
   let filter = $state("");
   let pending = $state<Record<string, string>>({});
+  /** Replaced as a whole. A deep proxy would make postMessage reject field paths. */
+  let tree = $state.raw<GraphQLTreeNode[]>([]);
 
-  const tree = $derived(state ? buildGraphQLTree(state, filter) : []);
+  function rebuild() {
+    if (!state) {
+      tree = [];
+      return;
+    }
+    const built = buildGraphQLTree(state, filter);
+    materializeOpen(built, state, collapsed);
+    tree = built;
+  }
+
+  $effect(() => {
+    void state;
+    void filter;
+    void collapsed;
+    rebuild();
+  });
 
   function hasChecked(node: GraphQLTreeNode): boolean {
     return node.checked === true || node.children.some(hasChecked);
   }
 
   function applyState(next: GraphQLViewState) {
+    revealChecked(buildGraphQLTree(next, ""));
     state = next;
-    const built = buildGraphQLTree(next, "");
-    if (!seeded) {
-      collapsed = collectCollapsibleIds(built);
-      seeded = true;
-      return;
-    }
-    revealChecked(built);
   }
 
   function revealChecked(nodes: GraphQLTreeNode[]): void {
     for (const node of nodes) {
-      if (node.children.length && hasChecked(node)) collapsed[node.id] = false;
+      if ((node.children.length || node.pending) && hasChecked(node)) collapsed[node.id] = false;
       if (node.children.length) revealChecked(node.children);
     }
   }
 
-  function collectCollapsibleIds(
-    nodes: GraphQLTreeNode[],
-    into: Record<string, boolean> = {},
-  ): Record<string, boolean> {
-    for (const node of nodes) {
-      if (node.kind !== "root" && node.children.length && !hasChecked(node)) into[node.id] = true;
-      if (node.children.length) collectCollapsibleIds(node.children, into);
-    }
-    return into;
+  function isFolded(node: GraphQLTreeNode): boolean {
+    if (!foldable(node)) return false;
+    if (filter.trim() !== "") return false;
+    if (collapsed[node.id] === false) return false;
+    if (collapsed[node.id] === true) return true;
+    return node.kind !== "root";
   }
 
-  function toggleFold(id: string) {
-    collapsed[id] = !collapsed[id];
+  function toggleFold(node: GraphQLTreeNode) {
+    collapsed[node.id] = !isFolded(node);
+    rebuild();
   }
 
   function post(message: GraphQLWebviewMessage) {
-    getVsCodeApi()?.postMessage(message);
+    const api = getVsCodeApi();
+    if (!api) return;
+    if ("path" in message) message = { ...message, path: [...message.path] };
+    api.postMessage(message);
   }
 
   function literalArg(node: GraphQLTreeNode): boolean {
@@ -95,12 +114,12 @@
 
 {#snippet nodes(items: GraphQLTreeNode[], depth: number)}
   {#each items as node (node.id)}
-    {@const hasChildren = node.children.length > 0}
-    {@const folded = filter.trim() === "" && collapsed[node.id] === true}
+    {@const hasChildren = foldable(node)}
+    {@const folded = isFolded(node)}
     <div class="gql-node" style:--depth={depth}>
       <div class="gql-row">
         {#if hasChildren}
-          <button type="button" class="gql-fold" onclick={() => toggleFold(node.id)}>
+          <button type="button" class="gql-fold" onclick={() => toggleFold(node)}>
             {folded ? "▶" : "▼"}
           </button>
         {:else}
@@ -123,7 +142,7 @@
           class="button gql-name gql-{node.kind}"
           class:gql-expandable={hasChildren}
           onclick={() => {
-            if (hasChildren) toggleFold(node.id);
+            if (hasChildren) toggleFold(node);
           }}
         >{node.name}</button>
         {#if node.type}
@@ -164,6 +183,7 @@
             <input
               class="input gql-input"
               value={node.value ?? pending[node.id] ?? ""}
+              autofocus={node.id in pending}
               onchange={(event) => setArg(node, (event.currentTarget as HTMLInputElement).value)}
             />
           {/if}
