@@ -1,3 +1,9 @@
+## [3.2.4](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.2.2...v3.2.4) (2026-12-10)
+
+### Bug Fixes
+
+* **scripts:** parity with jetbrains ([e7510da](https://github.com/dont-be-evil-company/kulala.vscode/commit/e7510da9b3d214a641eee3b87928bd12049b7126))
+
 ## [3.2.2](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.2.1...v3.2.2) (2026-12-08)
 
 ### Bug Fixes
