@@ -1,4 +1,4 @@
-## [3.2.4](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.2.2...v3.2.4) (2026-12-10)
+## [3.2.3](https://github.com/dont-be-evil-company/kulala.vscode/compare/v3.2.2...v3.2.3) (2026-12-10)
 
 ### Bug Fixes
 
